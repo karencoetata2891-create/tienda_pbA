@@ -44,6 +44,19 @@ export class RolService {
       .getMany();
   }
 
+  async findByName(name: string): Promise<RolEntity> {
+    const role = await this.rolRepository
+      .createQueryBuilder('rol')
+      .where('rol.nombre = :name', { name })
+      .getOne();
+
+    if (!role || role.nombre !== name) {
+      throw new NotFoundException(`El rol "${name}" no está configurado`);
+    }
+
+    return role;
+  }
+
   async findOne(id: number): Promise<RolEntity> {
     const role = await this.rolRepository
       .createQueryBuilder('rol')

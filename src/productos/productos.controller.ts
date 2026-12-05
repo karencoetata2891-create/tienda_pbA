@@ -34,7 +34,13 @@ export class ProductosController {
     schema: {
       example: {
         message: 'Producto creado exitosamente',
-        data: { id: 1, nombre: 'Agua', precio: 1.5, stock: 20, categoria: { id: 1, nombre: 'Bebidas' } },
+        data: {
+          id: 1,
+          nombre: 'Agua',
+          precio: 1.5,
+          stock: 20,
+          categoria: { id: 1, nombre: 'Bebidas' },
+        },
       },
     },
   })
@@ -53,7 +59,12 @@ export class ProductosController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Obtener un producto por ID' })
-  @ApiParam({ name: 'id', type: Number, example: 1, description: 'ID del producto' })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'ID del producto',
+  })
   @ApiOkResponse({ description: 'Producto encontrado', type: Producto })
   @ApiBadRequestResponse({ description: 'El ID debe ser un número entero' })
   @ApiNotFoundResponse({ description: 'No existe un producto con ese ID' })
@@ -63,18 +74,33 @@ export class ProductosController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Actualizar un producto' })
-  @ApiParam({ name: 'id', type: Number, example: 1, description: 'ID del producto' })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'ID del producto',
+  })
   @ApiOkResponse({
     description: 'Producto actualizado exitosamente',
     schema: {
       example: {
         message: 'Producto actualizado exitosamente',
-        data: { id: 1, nombre: 'Agua mineral', precio: 1.75, stock: 20, categoria: { id: 1, nombre: 'Bebidas' } },
+        data: {
+          id: 1,
+          nombre: 'Agua mineral',
+          precio: 1.75,
+          stock: 20,
+          categoria: { id: 1, nombre: 'Bebidas' },
+        },
       },
     },
   })
-  @ApiBadRequestResponse({ description: 'El ID o los datos enviados no son válidos' })
-  @ApiNotFoundResponse({ description: 'No existe el producto o la categoría indicada' })
+  @ApiBadRequestResponse({
+    description: 'El ID o los datos enviados no son válidos',
+  })
+  @ApiNotFoundResponse({
+    description: 'No existe el producto o la categoría indicada',
+  })
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProductoDto: UpdateProductoDto,
@@ -84,10 +110,17 @@ export class ProductosController {
 
   @Delete(':id')
   @ApiOperation({ summary: 'Eliminar un producto' })
-  @ApiParam({ name: 'id', type: Number, example: 1, description: 'ID del producto' })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'ID del producto',
+  })
   @ApiOkResponse({
     description: 'Producto eliminado exitosamente',
-    schema: { example: { message: 'Producto "Agua" con ID 1 eliminado exitosamente' } },
+    schema: {
+      example: { message: 'Producto "Agua" con ID 1 eliminado exitosamente' },
+    },
   })
   @ApiBadRequestResponse({ description: 'El ID debe ser un número entero' })
   @ApiNotFoundResponse({ description: 'No existe un producto con ese ID' })

@@ -44,6 +44,17 @@ $ npm run start:dev
 $ npm run start:prod
 ```
 
+## Correo OTP y prueba en Swagger
+
+1. Si no tienes `.env`, copia `.env.example` y completa los datos de la base de datos. Si ya existe, conserva su configuración.
+2. Define `JWT_SECRET` en `.env` con un valor aleatorio, privado y exclusivo para este entorno. No uses el texto de ejemplo como secreto ni compartas o subas `.env`.
+3. Para Gmail, activa la verificación en dos pasos y crea una contraseña de aplicación. En `.env`, configura `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=465`, `MAIL_USER` con tu dirección de Gmail, `MAIL_PASS` con esa contraseña de aplicación y `MAIL_FROM` con la dirección remitente. No compartas ni subas `.env`.
+4. Ejecuta `npm install` y `npm run start:dev`. Abre `http://localhost:3000/api/docs`.
+5. En **Autenticación**, ejecuta `POST /api/auth/solicitar-otp` con `{"email":"tu-cuenta@gmail.com"}`. Revisa la bandeja de entrada y el correo no deseado.
+6. Ejecuta `POST /api/auth/verificar-otp` con el mismo correo y el código de seis dígitos del mensaje. La respuesta correcta contiene el token de acceso; el código no se puede volver a usar.
+
+El código vence en 10 minutos y se permiten cinco intentos de verificación. La aplicación requiere las columnas OTP y recuperación definidas en `UsuarioEntity`. No habilites la sincronización automática en producción.
+
 ## Run tests
 
 ```bash
@@ -58,6 +69,50 @@ $ npm run test:cov
 ```
 
 ## Deployment
+
+### Render con MySQL en Railway
+
+Configura estas variables en el servicio de Render, usando los valores de conexión de Railway sin guardarlos en el repositorio:
+
+- `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` y `DB_NAME`: conexión MySQL de Railway. Para Render usa el host y puerto públicos de Railway.
+- `JWT_SECRET`: secreto aleatorio y exclusivo para el entorno.
+- `JWT_EXPIRES_IN`: opcional; por defecto, los tokens duran una hora.
+- `DB_SYNC=false`: mantenlo así en producción; el esquema se actualiza mediante migraciones revisadas.
+- `MAIL_USER` y `MAIL_PASS`: requeridas para enviar correo. `MAIL_HOST` y `MAIL_PORT` tienen valores predeterminados; `MAIL_FROM` usa `MAIL_USER` si no se define.
+- `DB_LOGGING`: opcional; por defecto queda desactivado.
+
+Render suministra `PORT` al servicio. La aplicación lo utiliza y escucha en `0.0.0.0`; no configures un puerto fijo para el proceso.
+
+No subas `.env`. El archivo `.env.example` contiene solo nombres y valores de ejemplo.
+
+`POST /api/auth/register` asigna el rol `Cliente` por nombre desde la base de datos. No envíes `rolId`; las solicitudes que lo incluyan se rechazan. El registro no usa un ID de rol fijo.
+
+### Migración de OTP y recuperación
+
+La migración `AddUserOtpAndPasswordRecoveryColumns20261205133122` agrega solamente las columnas ausentes, amplía los campos de hash OTP a 64 caracteres sin truncarlos y falla ante tipos de columna incompatibles. No elimina tablas, columnas ni datos. `down` está bloqueado intencionalmente para evitar una reversión destructiva.
+
+Antes de aplicarla:
+
+1. Revisa y respalda la base de datos.
+2. Conecta una consola SQL a la base correcta y valida el esquema actual:
+
+   ```sql
+   SELECT COLUMN_NAME, DATA_TYPE, COLUMN_TYPE, CHARACTER_MAXIMUM_LENGTH,
+          IS_NULLABLE, COLUMN_DEFAULT
+   FROM INFORMATION_SCHEMA.COLUMNS
+   WHERE TABLE_SCHEMA = DATABASE()
+     AND TABLE_NAME = 'usuarios'
+     AND COLUMN_NAME IN (
+       'otpCode', 'otpExpiresAt', 'otpAttempts',
+       'resetPasswordCode', 'resetPasswordExpiresAt', 'resetPasswordAttempts'
+     )
+   ORDER BY COLUMN_NAME;
+   ```
+
+3. En un entorno local con las variables `DB_*` apuntando a la base que revisaste, ejecuta `npm ci`, `npm run build` y luego `npm run migration:run`. El DataSource de migración fuerza `synchronize=false` y no carga `.env`; no se ejecuta al iniciar el servicio web.
+4. Vuelve a ejecutar la consulta de validación. Confirma los seis campos, sus tipos, longitudes y defaults antes de desplegar.
+
+No ejecutes la migración contra Railway hasta revisar el resultado de la consulta y confirmar explícitamente la base objetivo.
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
 

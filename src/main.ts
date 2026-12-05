@@ -34,7 +34,10 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
   const port = configService.get<number>('PORT', 3000);
 
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
   console.log(`🚀 Servidor ejecutándose en http://localhost:${port}/api`);
 }
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Error al iniciar la aplicación:', error);
+  process.exitCode = 1;
+});

@@ -1,43 +1,121 @@
-import { RolEntity } from "src/rol/entities/rol.entity";
-import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { RolEntity } from '../../rol/entities/rol.entity';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 @Entity('usuarios')
 export class UsuarioEntity {
+  @PrimaryGeneratedColumn()
+  id!: number;
 
-    @PrimaryGeneratedColumn()
-    id!: number;
+  @Column({
+    type: 'varchar',
+    length: 100,
+    nullable: false,
+  })
+  nombre!: string;
 
-    @Column({type: 'varchar', length: 100, nullable: false})
-    nombre!: string;
+  @Column({
+    type: 'varchar',
+    length: 150,
+    unique: true,
+    nullable: false,
+  })
+  email!: string;
 
-    @Column({type: 'varchar', length: 150, unique: true, nullable: false})
-    email!: string;
+  @Column({
+    type: 'varchar',
+    length: 255,
+    nullable: false,
+    select: false,
+  })
+  password!: string;
 
-    @Column({type: 'varchar', length: 255, nullable: false, select: false})
-    password!: string;
+  @Column({
+    type: 'boolean',
+    default: true,
+  })
+  activo!: boolean;
 
-    @Column({type: 'boolean', default: true})
-    activo!: boolean;
+  @Column()
+  rolId!: number;
 
-    @Column()
-    rolId!: number;
-    
-    @Column({type: 'varchar', length: 6, nullable: true})
-    otpCode!: string | null;
+  // =====================================
+  // OTP PARA INICIAR SESIÓN
+  // =====================================
 
-    @Column({type: 'datetime', nullable: true})
-    otpExpiresAt!: Date | null;
+  // Código OTP protegido mediante hash
+  @Column({
+    type: 'varchar',
+    length: 64,
+    nullable: true,
+  })
+  otpCode!: string | null;
 
+  // Fecha de vencimiento del OTP
+  @Column({
+    type: 'datetime',
+    nullable: true,
+  })
+  otpExpiresAt!: Date | null;
 
-    @CreateDateColumn()
-    createdAt!: Date;
+  // Intentos de verificación del OTP
+  @Column({
+    type: 'tinyint',
+    unsigned: true,
+    default: 0,
+  })
+  otpAttempts!: number;
 
-    @UpdateDateColumn()
-    updatedAt!: Date;
+  // =====================================
+  // OTP PARA RECUPERAR CONTRASEÑA
+  // =====================================
 
-    @ManyToOne(() => RolEntity, (rol) => rol.usuarios, {
-        eager: true, // Cargar automáticamente la relación con RolEntity al obtener un UsuarioEntity
-        onDelete: 'RESTRICT', // Evitar la eliminación de un rol si hay usuarios asociados
-    })
-    rol!: RolEntity;
+  // Hash del código de recuperación
+  @Column({
+    type: 'varchar',
+    length: 64,
+    nullable: true,
+  })
+  resetPasswordCode!: string | null;
+
+  // Fecha de vencimiento del código
+  @Column({
+    type: 'datetime',
+    nullable: true,
+  })
+  resetPasswordExpiresAt!: Date | null;
+
+  // Intentos para recuperar contraseña
+  @Column({
+    type: 'tinyint',
+    unsigned: true,
+    default: 0,
+  })
+  resetPasswordAttempts!: number;
+
+  // =====================================
+  // FECHAS DEL USUARIO
+  // =====================================
+
+  @CreateDateColumn()
+  createdAt!: Date;
+
+  @UpdateDateColumn()
+  updatedAt!: Date;
+
+  // =====================================
+  // RELACIÓN ENTRE USUARIO Y ROL
+  // =====================================
+
+  @ManyToOne(() => RolEntity, (rol) => rol.usuarios, {
+    eager: true,
+    onDelete: 'RESTRICT',
+  })
+  rol!: RolEntity;
 }
